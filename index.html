@@ -88,7 +88,7 @@ const CFG = {
   de: "Lucas",
   inicio: "2023-02-14",
   foto: "foto.webp",
-  musica: "musica.mp3",    // arquivo na mesma pasta da página; se não existir, toca a trilha gerada
+  musica: ["musica.mp3", "musica.mp3.mp3"],  // arquivos tentados, em ordem; se nenhum existir, toca a trilha gerada
   foco: [0.5, 0.45],      // centro do enquadramento na foto (0 a 1)
   zoom: [0.49, 0.36],      // ponto onde a câmera chega perto (rosto)
   mensagem: [
@@ -279,10 +279,11 @@ function comecar(){ cancelAnimationFrame(raf); livre = false; st.pincel = null; 
 
 const pronto = montar().then(r => { L = r; $("status").textContent = r ? "toque para abrir" : "não foi possível carregar a foto"; });
 const player = new Audio(); player.loop = true; let musUser = false;
-if (CFG.musica) { player.preload = "auto";
-  player.addEventListener("loadeddata", () => { if (!musUser) { musUser = true; $("musNome").textContent = "música pronta"; } }, { once: true });
-  player.addEventListener("error", () => { if ($("musNome").textContent === "música pronta") return; musUser = false; }, { once: true });
-  player.src = CFG.musica; }
+const candidatas = [].concat(CFG.musica || []); let tentativa = 0, musPronta = false;
+if (candidatas.length) { player.preload = "auto";
+  player.addEventListener("loadeddata", () => { if (!musPronta && tentativa < candidatas.length) { musPronta = true; musUser = true; $("musNome").textContent = "música pronta"; } });
+  player.addEventListener("error", () => { if (musPronta) return; tentativa++; if (tentativa < candidatas.length) player.src = candidatas[tentativa]; });
+  player.src = candidatas[0]; }
 $("escolher").addEventListener("click", e => e.stopPropagation());
 $("musArq").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; player.src = URL.createObjectURL(f); musUser = true; $("musNome").textContent = f.name.length > 28 ? f.name.slice(0, 26) + "…" : f.name; });
 $("intro").addEventListener("click", () => pronto.then(() => { if (!L) return; $("intro").classList.remove("on"); $("intro").style.pointerEvents = "none"; $("som").classList.add("on"); $("som").style.pointerEvents = "auto"; if (musUser) { player.currentTime = 0; player.play().catch(() => {}); } else if (!ac) musica(); comecar(); }));
