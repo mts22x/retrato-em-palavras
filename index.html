@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retrato em palavras</title>
+<meta name="claude:search" content="Presente digital cinematográfico: uma foto reescrita só com 'eu te amo' em 42 idiomas. O retrato se escreve linha por linha em preto e branco, uma luz passa pelo rosto revelando as cores e o idioma de cada palavra, a câmera dá zoom até as palavras ficarem legíveis e termina com uma mensagem elegante. Fundo preto, tipografia serifada, estilo creative coding.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,700;1,400&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050307;--ink:#f4ece6;--mute:#a3958f;--warm:#e9b7a2}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%;background:#000;color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#stage{position:relative;height:100%;max-width:480px;margin:0 auto;background:var(--bg);overflow:hidden;user-select:none;touch-action:none}
+.serif{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;line-height:1.1}
+.fade{opacity:0;transition:opacity 1.4s ease;pointer-events:none}
+.fade.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+<canvas id="cv" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
+
+<style>
+#intro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;background:var(--bg);cursor:pointer}
+#intro h1{font-size:46px;letter-spacing:.01em}
+#intro p{color:var(--mute);font-size:14px}
+#intro .linha{width:1px;height:48px;background:linear-gradient(transparent,var(--warm),transparent);animation:sobe 2.4s ease-in-out infinite}
+#intro small{position:absolute;bottom:16px;left:0;right:0;font-size:12px;color:#ffffff4d}
+@keyframes sobe{50%{opacity:.25;transform:scaleY(.6)}}
+</style>
+<div id="intro" class="fade on" style="pointer-events:auto">
+  <h1 class="serif" id="para"></h1>
+  <div class="linha"></div>
+  <p id="status">preparando…</p>
+  <label id="escolher" style="margin-top:22px;min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-radius:30px;border:1px solid #ffffff2e;color:#ffffffb8;font-size:13px;cursor:pointer">♪ <span id="musNome" style="margin-left:8px">usar uma música do celular</span><input id="musArq" type="file" accept="audio/*,video/*" hidden></label>
+  <small>Exemplo de demonstração · foto: Freepik</small>
+</div>
+
+<style>
+#abre{position:absolute;left:28px;right:28px;top:50%;transform:translateY(-50%);text-align:center;font-size:34px}
+#abre span{background:linear-gradient(100deg,#f6d6c2,#e9a597 45%,#c98aa0);-webkit-background-clip:text;background-clip:text;color:transparent}
+#abre i{display:block;margin-top:14px;font-size:20px;color:var(--mute)}
+</style>
+<div id="abre" class="serif fade"><span id="abreTxt"></span><i>em 42 idiomas</i></div>
+
+<style>
+#hud{position:absolute;left:18px;right:18px;bottom:16px;display:flex;justify-content:space-between;font-size:12px;color:#ffffffa0;font-variant-numeric:tabular-nums;text-shadow:0 1px 8px #000}
+#rot{position:absolute;padding:5px 11px;border-radius:20px;background:#000000b0;border:1px solid #ffffff26;font-size:13px;white-space:nowrap;transform:translate(-50%,-100%);transition:opacity .4s}
+#rot b{font:500 17px "Cormorant Garamond",Georgia,serif;color:#fff}
+#rot span{color:var(--warm);margin-left:6px}
+</style>
+<div id="hud" class="fade"><span id="cont">0 palavras</span><span>42 idiomas</span></div>
+<div id="rot" class="fade"><b id="rotW"></b><span id="rotL"></span></div>
+
+<style>
+#fim.on{pointer-events:auto}
+#fim{position:absolute;left:0;right:0;bottom:0;padding:120px 26px 30px;background:linear-gradient(transparent,#050307e6 45%,#050307);text-align:center}
+#fim h2{font-size:40px}
+#fim h2 i{color:var(--warm)}
+#fim .data{margin-top:6px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+#fim .msg{margin-top:18px;font:italic 400 21px/1.4 "Cormorant Garamond",Georgia,serif}
+#fim .msg p{opacity:0;transform:translateY(8px);transition:opacity 1.6s,transform 1.6s}
+#fim .msg p.on{opacity:1;transform:none}
+#fim .acoes{margin-top:20px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+#fim button{min-height:44px;padding:0 22px;border-radius:30px;border:1px solid #ffffff38;background:#ffffff0d;color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+#fim small{color:#ffffff70;font-size:13px}
+</style>
+<div id="fim" class="fade">
+  <h2 class="serif" id="casal"></h2>
+  <div class="data" id="data"></div>
+  <div class="msg" id="msg"></div>
+  <div class="acoes"><small>passe o dedo no retrato</small><button id="denovo">Ver de novo</button></div>
+</div>
+
+<button id="som" class="fade" aria-label="Som ligado" style="position:absolute;top:4px;right:6px;width:44px;height:44px;border:0;background:none;color:#ffffffb0;font-size:18px;cursor:pointer">♪</button>
+</div>
+
+<script>
+{
+/* ============================================================
+   EDITE AQUI — dados do cliente
+   ============================================================ */
+const CFG = {
+  para: "Júlia",
+  de: "Lucas",
+  inicio: "2023-02-14",
+  foto: "foto.webp",
+  musica: "musica.mp3",    // arquivo na mesma pasta da página; se não existir, toca a trilha gerada
+  foco: [0.5, 0.45],      // centro do enquadramento na foto (0 a 1)
+  zoom: [0.49, 0.36],      // ponto onde a câmera chega perto (rosto)
+  mensagem: [
+    "Cada palavra deste retrato diz a mesma coisa.",
+    "Em todas elas, eu estava pensando em você."
+  ]
+};
+/* ============================================================ */
+
+const LANG = [["Eu te amo","português"],["I love you","inglês"],["Te amo","espanhol"],["Je t'aime","francês"],["Ti amo","italiano"],["Ich liebe dich","alemão"],["Ik hou van jou","holandês"],["Jag älskar dig","sueco"],["Jeg elsker deg","norueguês"],["Jeg elsker dig","dinamarquês"],["Minä rakastan sinua","finlandês"],["Ég elska þig","islandês"],["Kocham cię","polonês"],["Miluji tě","tcheco"],["Szeretlek","húngaro"],["Te iubesc","romeno"],["Volim te","croata"],["Обичам те","búlgaro"],["Я тебя люблю","russo"],["Я тебе кохаю","ucraniano"],["Σ'αγαπώ","grego"],["Seni seviyorum","turco"],["أحبك","árabe"],["אני אוהב אותך","hebraico"],["دوستت دارم","persa"],["मैं तुमसे प्यार करता हूँ","hindi"],["আমি তোমাকে ভালোবাসি","bengali"],["நான் உன்னை காதலிக்கிறேன்","tâmil"],["我爱你","chinês"],["愛してる","japonês"],["사랑해","coreano"],["Anh yêu em","vietnamita"],["ฉันรักเธอ","tailandês"],["Aku cinta kamu","indonésio"],["Mahal kita","filipino"],["Nakupenda","suaíli"],["Ngiyakuthanda","zulu"],["T'estimo","catalão"],["Maite zaitut","basco"],["Mi amas vin","esperanto"],["Tá grá agam duit","irlandês"],["Rwy'n dy garu di","galês"]];
+
+const $ = id => document.getElementById(id);
+const stage = $("stage"), cv = $("cv"), ctx = cv.getContext("2d");
+let W, H, DPR, S = 3;
+const FS = 5.4, LINE = 6.4;
+const tmp = document.createElement("canvas"), tc = tmp.getContext("2d");
+function size(){ DPR = Math.min(devicePixelRatio || 1, 2); W = stage.clientWidth; H = stage.clientHeight;
+  for (const c of [cv, tmp]) { c.width = W * DPR; c.height = H * DPR; }
+  ctx.setTransform(DPR,0,0,DPR,0,0); tc.setTransform(DPR,0,0,DPR,0,0); }
+size();
+
+$("para").textContent = "Para " + CFG.para;
+$("casal").innerHTML = ""; $("casal").append(CFG.de + " ", Object.assign(document.createElement("i"), { textContent: "&" }), " " + CFG.para);
+const ini = new Date(CFG.inicio + "T00:00");
+const dias = Math.floor((new Date() - ini) / 864e5);
+$("data").textContent = "desde " + ini.toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" }) + " · " + dias.toLocaleString("pt-BR") + " dias";
+$("msg").innerHTML = CFG.mensagem.map(() => "<p></p>").join("");
+[...$("msg").children].forEach((p, i) => p.textContent = CFG.mensagem[i]);
+
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* ---------- monta o retrato de palavras ---------- */
+let L = null;
+function cover(img, w, h, fx, fy){ const s = Math.max(w / img.width, h / img.height), sw = w / s, sh = h / s;
+  return [clamp(img.width * fx - sw / 2, 0, img.width - sw), clamp(img.height * fy - sh / 2, 0, img.height - sh), sw, sh]; }
+async function montar(){
+  const img = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = CFG.foto; });
+  if (!img) return null;
+  try { await document.fonts.load('700 12px "Cormorant Garamond"'); } catch (e) {}
+  const crop = cover(img, W, H, CFG.foco[0], CFG.foco[1]);
+  const sm = document.createElement("canvas"); sm.width = Math.round(W); sm.height = Math.round(H);
+  const sx = sm.getContext("2d", { willReadFrequently: true }); sx.drawImage(img, ...crop, 0, 0, sm.width, sm.height);
+  const id0 = sx.getImageData(0, 0, sm.width, sm.height), px = id0.data;
+  const hist = new Uint32Array(256); for (let i = 0; i < px.length; i += 4) hist[(0.299*px[i] + 0.587*px[i+1] + 0.114*px[i+2]) | 0]++;
+  const pct = q => { let n = 0, lim = q * px.length / 4; for (let v = 0; v < 256; v++) { n += hist[v]; if (n >= lim) return v; } return 255; };
+  const lo = pct(0.04), hi = pct(0.97);
+  const curva = v => { let l = clamp((v - lo) / Math.max(1, hi - lo), 0, 1); return l * l * (3 - 2 * l); };
+  for (let i = 0; i < px.length; i += 4) { const l0 = 0.299*px[i] + 0.587*px[i+1] + 0.114*px[i+2], k = (curva(l0) * 255 + 1) / (l0 + 1);
+    px[i] = Math.min(255, px[i] * k); px[i+1] = Math.min(255, px[i+1] * k); px[i+2] = Math.min(255, px[i+2] * k); }
+  sx.putImageData(id0, 0, 0);
+  const at = (x, y) => { const i = (clamp(Math.round(y), 0, sm.height - 1) * sm.width + clamp(Math.round(x), 0, sm.width - 1)) * 4; return [px[i], px[i+1], px[i+2]]; };
+  const gray = document.createElement("canvas"), cor = document.createElement("canvas");
+  for (const c of [gray, cor]) { c.width = Math.ceil(W * S); c.height = Math.ceil(H * S); }
+  const g = gray.getContext("2d"), c = cor.getContext("2d");
+  const font = `700 ${FS * S}px "Cormorant Garamond", Georgia, serif`;
+  const bw = document.createElement("canvas"); bw.width = sm.width; bw.height = sm.height;
+  const bx = bw.getContext("2d"), bd = sx.getImageData(0, 0, sm.width, sm.height);
+  for (let i = 0; i < bd.data.length; i += 4) { const v = 0.299*bd.data[i] + 0.587*bd.data[i+1] + 0.114*bd.data[i+2]; bd.data[i] = bd.data[i+1] = bd.data[i+2] = v; }
+  bx.putImageData(bd, 0, 0);
+  for (const [k, under] of [[g, bw], [c, sm]]) { k.fillStyle = "#050307"; k.fillRect(0, 0, gray.width, gray.height); k.globalAlpha = 0.4; k.drawImage(under, 0, 0, gray.width, gray.height); k.globalAlpha = 1; k.font = font; k.textBaseline = "middle"; }
+  const latino = /^[\u0000-\u024F'’ ]+$/;
+  const palavras = [];
+  const tom = ([r, gg, b]) => { const l = (0.299*r + 0.587*gg + 0.114*b) / 255; const v = Math.round(14 + 241 * l); return `rgb(${v},${v},${v})`; };
+  const viva = ([r, gg, b]) => `rgb(${Math.min(255, r * 1.25 + 18)|0},${Math.min(255, gg * 1.18 + 12)|0},${Math.min(255, b * 1.15 + 12)|0})`;
+  for (let y = LINE / 2; y < H; y += LINE) {
+    let x = -Math.random() * 30;
+    while (x < W) {
+      const [t, lg] = LANG[Math.random() * LANG.length | 0];
+      const w = g.measureText(t).width / S;
+      palavras.push({ t, lg, x, y, w });
+      if (latino.test(t)) {
+        let cx = x;
+        for (const ch of t) { const cw = g.measureText(ch).width / S; const p = at(cx + cw / 2, y);
+          g.fillStyle = tom(p); g.fillText(ch, cx * S, y * S); c.fillStyle = viva(p); c.fillText(ch, cx * S, y * S); cx += cw; }
+      } else { const p = at(x + w / 2, y); g.fillStyle = tom(p); g.fillText(t, x * S, y * S); c.fillStyle = viva(p); c.fillText(t, x * S, y * S); }
+      x += w + FS * 0.55;
+    }
+  }
+  const glow = document.createElement("canvas"); glow.width = Math.ceil(W / 3); glow.height = Math.ceil(H / 3);
+  glow.getContext("2d").drawImage(cor, 0, 0, glow.width, glow.height);
+  const zx = (CFG.zoom[0] * img.width - crop[0]) / crop[2] * W, zy = (CFG.zoom[1] * img.height - crop[1]) / crop[3] * H;
+  const vin = ctx.createRadialGradient(W/2, H*.45, Math.min(W, H) * .35, W/2, H*.45, Math.max(W, H) * .75);
+  vin.addColorStop(0, "#05030700"); vin.addColorStop(1, "#050307f2");
+  return { gray, cor, glow, palavras, zx: clamp(zx, 40, W - 40), zy: clamp(zy, 60, H - 60), vin };
+}
+
+/* ---------- câmera e pincel de luz ---------- */
+const st = { z: 1, cx: 0, cy: 0, cor: 0, escrita: 1, pincel: null, R: 70 };
+function vista(){ const vw = W / st.z, vh = H / st.z; const x0 = clamp(st.cx - vw / 2, 0, W - vw), y0 = clamp(st.cy - vh / 2, 0, H - vh); return [x0, y0, vw, vh]; }
+const telaParaLayout = (bx, by) => { const [x0, y0, vw, vh] = vista(); return [x0 + bx / W * vw, y0 + by / H * vh]; };
+function desenhar(t){
+  const [x0, y0, vw, vh] = vista(), src = [x0 * S, y0 * S, vw * S, vh * S];
+  ctx.fillStyle = "#050307"; ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  if (st.escrita < 1) {
+    const linhas = Math.ceil(H / LINE), f = st.escrita * linhas, k = Math.floor(f), yE = k * LINE, pen = (f - k) * W;
+    ctx.beginPath(); ctx.rect(0, 0, W, yE); ctx.rect(0, yE, pen, LINE); ctx.clip();
+  }
+  ctx.drawImage(L.gray, ...src, 0, 0, W, H);
+  if (st.cor > 0) { ctx.globalAlpha = st.cor; ctx.drawImage(L.cor, ...src, 0, 0, W, H); ctx.globalAlpha = 1; }
+  ctx.restore();
+  if (st.escrita < 1) {
+    const linhas = Math.ceil(H / LINE), f = st.escrita * linhas, k = Math.floor(f);
+    const g = ctx.createRadialGradient((f - k) * W, k * LINE + LINE / 2, 0, (f - k) * W, k * LINE + LINE / 2, 26);
+    g.addColorStop(0, "#ffe9dccc"); g.addColorStop(1, "#ffe9dc00"); ctx.fillStyle = g; ctx.fillRect(0, k * LINE - 26, W, 60);
+  }
+  if (st.pincel) {
+    const [bx, by] = st.pincel, R = st.R;
+    tc.globalCompositeOperation = "source-over"; tc.clearRect(0, 0, W, H);
+    const lift = 1.6 + Math.sin(t * 2.4) * 1.2;
+    tc.drawImage(L.cor, ...src, 0, -lift, W, H);
+    tc.globalCompositeOperation = "lighter"; tc.globalAlpha = .6;
+    tc.drawImage(L.glow, x0 / W * L.glow.width, y0 / H * L.glow.height, vw / W * L.glow.width, vh / H * L.glow.height, 0, -lift, W, H);
+    tc.globalAlpha = 1; tc.globalCompositeOperation = "destination-in";
+    const m = tc.createRadialGradient(bx, by, 0, bx, by, R); m.addColorStop(0, "#000"); m.addColorStop(.55, "#000c"); m.addColorStop(1, "#0000");
+    tc.fillStyle = m; tc.fillRect(0, 0, W, H); tc.globalCompositeOperation = "source-over";
+    ctx.drawImage(tmp, 0, 0, W, H);
+  }
+  ctx.fillStyle = L.vin; ctx.fillRect(0, 0, W, H);
+}
+let ultimoRot = 0;
+function rotulo(now){
+  if (!st.pincel) { $("rot").classList.remove("on"); return; }
+  const [bx, by] = st.pincel; $("rot").style.left = bx + "px"; $("rot").style.top = (by - st.R * .7) + "px";
+  if (now - ultimoRot < 260) return; ultimoRot = now;
+  const [lx, ly] = telaParaLayout(bx, by);
+  const p = L.palavras.find(w => Math.abs(w.y - ly) < LINE / 2 && lx >= w.x - 2 && lx <= w.x + w.w + 2);
+  if (p) { $("rotW").textContent = p.t; $("rotL").textContent = p.lg; $("rot").classList.add("on"); }
+}
+
+/* ---------- música lenta, gerada no navegador ---------- */
+let ac = null, master = null, mudo = false, iv = 0;
+function musica(){
+  try {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    master = ac.createGain(); master.gain.value = 0.2;
+    const dl = ac.createDelay(); dl.delayTime.value = 0.48; const fb = ac.createGain(); fb.gain.value = 0.38;
+    dl.connect(fb); fb.connect(dl); dl.connect(master); master.connect(ac.destination);
+    const hz = n => 440 * Math.pow(2, (n - 69) / 12);
+    const ac0 = [[57,60,64,67],[53,57,60,64],[60,64,67,71],[55,59,62,67]];
+    let p = 0, t = ac.currentTime + .2;
+    const nota = (n, at, v, d) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = hz(n);
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + .04); g.gain.exponentialRampToValueAtTime(.0001, at + d);
+      o.connect(g); g.connect(master); g.connect(dl); o.start(at); o.stop(at + d + .1); };
+    iv = setInterval(() => { while (t < ac.currentTime + .8) { const c = ac0[Math.floor(p / 6) % 4];
+      if (p % 6 === 0) { nota(c[0] - 12, t, .22, 4.5); nota(c[2] - 12, t, .1, 4.5); }
+      if (p % 6 !== 5) nota(c[(p * 3 + 1) % 4] + 12, t + Math.random() * .05, .12, 2.4);
+      p++; t += .62; } }, 200);
+  } catch (e) {}
+}
+$("som").addEventListener("click", e => { e.stopPropagation(); mudo = !mudo; if (master) master.gain.value = mudo ? 0 : .2; player.muted = mudo; $("som").textContent = mudo ? "×" : "♪"; $("som").setAttribute("aria-label", mudo ? "Som desligado" : "Som ligado"); });
+
+/* ---------- roteiro ---------- */
+let raf = 0, livre = false, t0 = 0;
+function roteiro(now){
+  const t = (now - t0) / 1000;
+  const on = (id, v) => $(id).classList.toggle("on", v);
+  on("abre", t > .3 && t < 4.6);
+  on("hud", t > 5 && t < 29);
+  if (t < 5) { st.escrita = 0; st.cor = 0; st.pincel = null; st.z = 1; }
+  else if (t < 13) { st.escrita = ease((t - 5) / 8 * .98 + .01) ; }
+  else st.escrita = 1;
+  const total = L.palavras.length;
+  $("cont").textContent = Math.round(total * st.escrita).toLocaleString("pt-BR") + " palavras";
+  const ox = L.zx, oy = L.zy;
+  if (t >= 13 && t < 21) {
+    const u = t - 13, a = ease(u / 1.2) * (1 - ease((u - 7) / 1));
+    st.pincel = [clamp(ox + Math.sin(u * .9) * W * .26 + Math.sin(u * 2.1) * 14, 30, W - 30), clamp(oy + H * .05 + Math.sin(u * 1.4 + 1) * H * .14, 60, H - 60)];
+    st.R = 74 * a + 1;
+  } else if (t >= 21 && t < 28.5) {
+    const u = t - 21;
+    st.cx = W / 2 + (ox - W / 2) * ease(u / 2.2); st.cy = H / 2 + (oy - H / 2) * ease(u / 2.2);
+    st.z = 1 + 4.2 * ease(u / 3.2) - 4.2 * ease((u - 4.6) / 2.6);
+    const [x0, y0, vw, vh] = vista();
+    st.pincel = [(ox - x0) / vw * W, (oy - y0) / vh * H]; st.R = (80 + st.z * 20) * (1 - ease((u - 5.6) / 1.4));
+    if (st.R < 2) st.pincel = null;
+  } else if (t >= 28.5) { st.z = 1; st.pincel = livre ? st.pincel : null; }
+  if (t >= 28.5 && t < 36) st.cor = ease((t - 28.5) / 2.5);
+  if (t >= 36) st.cor = .9 - .65 * ease((t - 36) / 3);
+  on("fim", t > 30.5);
+  [...$("msg").children].forEach((p, i) => p.classList.toggle("on", t > 32 + i * 1.8));
+  if (t > 36) livre = true;
+  desenhar(t); rotulo(now);
+  raf = requestAnimationFrame(roteiro);
+}
+function comecar(){ cancelAnimationFrame(raf); livre = false; st.pincel = null; st.z = 1; t0 = performance.now(); raf = requestAnimationFrame(roteiro); }
+
+const pronto = montar().then(r => { L = r; $("status").textContent = r ? "toque para abrir" : "não foi possível carregar a foto"; });
+const player = new Audio(); player.loop = true; let musUser = false;
+if (CFG.musica) { player.preload = "auto";
+  player.addEventListener("loadeddata", () => { if (!musUser) { musUser = true; $("musNome").textContent = "música pronta"; } }, { once: true });
+  player.addEventListener("error", () => { if ($("musNome").textContent === "música pronta") return; musUser = false; }, { once: true });
+  player.src = CFG.musica; }
+$("escolher").addEventListener("click", e => e.stopPropagation());
+$("musArq").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; player.src = URL.createObjectURL(f); musUser = true; $("musNome").textContent = f.name.length > 28 ? f.name.slice(0, 26) + "…" : f.name; });
+$("intro").addEventListener("click", () => pronto.then(() => { if (!L) return; $("intro").classList.remove("on"); $("intro").style.pointerEvents = "none"; $("som").classList.add("on"); $("som").style.pointerEvents = "auto"; if (musUser) { player.currentTime = 0; player.play().catch(() => {}); } else if (!ac) musica(); comecar(); }));
+const mover = e => { if (!livre) return; const r = stage.getBoundingClientRect(); st.pincel = [e.clientX - r.left, e.clientY - r.top]; st.R = 78; };
+stage.addEventListener("pointermove", mover); stage.addEventListener("pointerdown", mover);
+stage.addEventListener("pointerleave", () => { if (livre) st.pincel = null; });
+$("denovo").addEventListener("click", e => { e.stopPropagation(); if (musUser) { player.currentTime = 0; player.play().catch(() => {}); } comecar(); });
+$("abreTxt").textContent = "Escrevi “eu te amo”…";
+pronto.then(() => { if (L) $("abreTxt").textContent = `Escrevi “eu te amo” ${L.palavras.length.toLocaleString("pt-BR")} vezes`; });
+}
+</script>
+</body>
+</html>
